@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="CalmPath is a simple, soothing daily job search tracker for applications, cold emails, interview prep, and upskilling.">
+    <meta name="theme-color" content="#2f73b8">
+    <meta property="og:title" content="CalmPath">
+    <meta property="og:description" content="A calm daily job search dashboard for Prat and Lubna.">
+    <meta property="og:type" content="website">
+    <title>CalmPath</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172033;
+        --muted: #5c697d;
+        --soft: #8190a6;
+        --bg: #f5f8fb;
+        --panel: #ffffff;
+        --panel-soft: #f8fbfe;
+        --line: #dce6f0;
+        --blue: #2f73b8;
+        --blue-dark: #1f5b96;
+        --blue-soft: #e8f2fb;
+        --teal: #4fa8a2;
+        --teal-soft: #e7f6f4;
+        --amber: #f2bc57;
+        --amber-soft: #fff6e5;
+        --shadow: 0 18px 42px rgba(36, 69, 102, 0.12);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        background:
+          linear-gradient(180deg, rgba(232, 242, 251, 0.86), rgba(245, 248, 251, 0) 340px),
+          radial-gradient(circle at 88% 4%, rgba(79, 168, 162, 0.14), transparent 300px),
+          var(--bg);
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        width: min(1160px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0 36px;
+      }
+
+      .shell-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 14px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .logo {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: #ffffff;
+        background: linear-gradient(135deg, var(--blue), var(--teal));
+        font-weight: 950;
+        box-shadow: 0 12px 26px rgba(47, 115, 184, 0.22);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.65rem, 3vw, 2.45rem);
+        line-height: 1.04;
+        letter-spacing: 0;
+      }
+
+      .tagline {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        background: #ffffff;
+        outline: none;
+      }
+
+      input {
+        min-height: 42px;
+        padding: 9px 11px;
+      }
+
+      textarea {
+        min-height: 70px;
+        padding: 10px 12px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: rgba(47, 115, 184, 0.78);
+        box-shadow: 0 0 0 3px rgba(47, 115, 184, 0.13);
+      }
+
+      .people {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .tab {
+        min-width: 92px;
+        min-height: 38px;
+        border: 0;
+        border-radius: 6px;
+        color: var(--muted);
+        background: transparent;
+        font-weight: 850;
+      }
+
+      .tab.active {
+        color: #ffffff;
+        background: var(--blue);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid rgba(220, 230, 240, 0.9);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-body {
+        padding: 18px;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .panel-title h2 {
+        font-size: 1.12rem;
+        letter-spacing: 0;
+      }
+
+      .subtle {
+        margin-top: 4px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .goal-card {
+        display: grid;
+        grid-template-columns: minmax(136px, auto) minmax(0, 1fr) minmax(168px, 212px);
+        gap: 18px;
+        align-items: center;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: linear-gradient(135deg, #ffffff, var(--panel-soft));
+      }
+
+      .big-number {
+        color: var(--blue-dark);
+        font-size: clamp(2.8rem, 7vw, 4.9rem);
+        font-weight: 950;
+        line-height: 0.95;
+        letter-spacing: 0;
+      }
+
+      .goal-caption {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-weight: 800;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 0.84rem;
+        font-weight: 850;
+      }
+
+      .meter {
+        height: 16px;
+        overflow: hidden;
+        border: 1px solid #cbddeb;
+        border-radius: 999px;
+        background: #edf4fa;
+      }
+
+      .meter-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--blue), var(--teal), var(--amber));
+        transition: width 220ms ease;
+      }
+
+      .status {
+        min-height: 22px;
+        margin-top: 8px;
+        color: var(--blue-dark);
+        font-weight: 850;
+      }
+
+      .direct-entry {
+        display: grid;
+        gap: 7px;
+      }
+
+      .stepper {
+        display: grid;
+        grid-template-columns: 40px minmax(58px, 1fr) 40px;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .icon-btn,
+      .primary,
+      .ghost {
+        min-height: 40px;
+        border-radius: 8px;
+        font-weight: 900;
+      }
+
+      .icon-btn {
+        border: 1px solid var(--line);
+        color: var(--blue-dark);
+        background: #ffffff;
+        font-size: 1.1rem;
+      }
+
+      .icon-btn:hover,
+      .ghost:hover {
+        border-color: rgba(47, 115, 184, 0.5);
+        background: var(--blue-soft);
+      }
+
+      .section-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 18px 0 10px;
+      }
+
+      .section-line h3 {
+        font-size: 0.98rem;
+      }
+
+      .pill {
+        padding: 7px 10px;
+        border-radius: 999px;
+        color: var(--blue-dark);
+        background: var(--blue-soft);
+        font-size: 0.8rem;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+
+      .rows,
+      .side-stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(150px, 178px);
+        gap: 14px;
+        align-items: center;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .row strong {
+        display: block;
+        font-size: 0.96rem;
+      }
+
+      .row span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 0.84rem;
+        line-height: 1.35;
+      }
+
+      .note-box {
+        margin-top: 14px;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      .primary,
+      .ghost {
+        padding: 0 15px;
+        border: 1px solid transparent;
+      }
+
+      .primary {
+        color: #ffffff;
+        background: var(--blue);
+      }
+
+      .primary:hover {
+        background: var(--blue-dark);
+      }
+
+      .ghost {
+        color: var(--blue-dark);
+        border-color: var(--line);
+        background: #ffffff;
+      }
+
+      .win-row:nth-child(1) {
+        background: var(--blue-soft);
+      }
+
+      .win-row:nth-child(2) {
+        background: var(--teal-soft);
+      }
+
+      .win-row:nth-child(3) {
+        background: var(--amber-soft);
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .metric {
+        min-height: 78px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .metric b {
+        display: block;
+        color: var(--blue-dark);
+        font-size: 1.62rem;
+        line-height: 1;
+      }
+
+      .metric span {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 850;
+      }
+
+      .history-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .history-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .history-item strong {
+        display: block;
+      }
+
+      .history-item span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .chip {
+        padding: 8px 10px;
+        border-radius: 999px;
+        color: #ffffff;
+        background: var(--teal);
+        font-weight: 900;
+        white-space: nowrap;
+      }
+
+      .empty {
+        color: var(--muted);
+        padding: 8px 2px 0;
+      }
+
+      @media (max-width: 940px) {
+        .shell-head,
+        .grid,
+        .goal-card {
+          grid-template-columns: 1fr;
+        }
+
+        .people {
+          width: 100%;
+        }
+
+        .tab {
+          flex: 1;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .app {
+          width: min(100% - 22px, 1160px);
+          padding-top: 14px;
+        }
+
+        .brand {
+          align-items: flex-start;
+        }
+
+        .row,
+        .history-item {
+          grid-template-columns: 1fr;
+        }
+
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          align-items: stretch;
+        }
+
+        .primary,
+        .ghost {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="shell-head">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">CP</div>
+          <div>
+            <h1>CalmPath</h1>
+            <p class="tagline">A simple daily job search dashboard for Prat and Lubna.</p>
+          </div>
+        </div>
+
+        <div class="people" role="tablist" aria-label="Person">
+          <button class="tab active" type="button" data-person="Prat">Prat</button>
+          <button class="tab" type="button" data-person="Lubna">Lubna</button>
+        </div>
+
+        <label class="field">
+          Date
+          <input id="dateInput" type="date">
+        </label>
+      </header>
+
+      <section class="grid" aria-label="CalmPath job tracker">
+        <section class="panel panel-body" aria-labelledby="today-title">
+          <div class="panel-title">
+            <div>
+              <h2 id="today-title">Today</h2>
+              <p class="subtle" id="dailyLine">Daily goal: 5 applications.</p>
+            </div>
+            <span class="pill" id="unassignedPill">0 unsorted</span>
+          </div>
+
+          <div class="goal-card" aria-live="polite">
+            <div>
+              <div class="big-number" id="totalCount">0/5</div>
+              <span class="goal-caption" id="goalLabel">5 left today</span>
+            </div>
+
+            <div>
+              <div class="progress-meta">
+                <span id="progressText">0% complete</span>
+                <span id="breakdownText">0 categorized</span>
+              </div>
+              <div class="meter" aria-label="Daily goal progress">
+                <div class="meter-fill" id="meterFill"></div>
+              </div>
+              <div class="status" id="statusText"></div>
+            </div>
+
+            <div class="direct-entry">
+              <label class="field" for="applicationsDone">Applications done</label>
+              <div class="stepper">
+                <button class="icon-btn" type="button" data-direct="-1" aria-label="Decrease applications done">-</button>
+                <input id="applicationsDone" type="number" min="0" inputmode="numeric">
+                <button class="icon-btn" type="button" data-direct="1" aria-label="Increase applications done">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-line">
+            <h3>Application Type</h3>
+            <span class="pill">Goal 5/day</span>
+          </div>
+          <div class="rows" id="applicationRows"></div>
+
+          <div class="note-box">
+            <label class="field" for="noteInput">
+              Notes
+              <textarea id="noteInput" placeholder="Companies, roles, reminders..."></textarea>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="saveButton" type="button">Save Today</button>
+            <button class="ghost" id="resetButton" type="button">Clear Day</button>
+          </div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="panel panel-body" aria-labelledby="wins-title">
+            <div class="panel-title">
+              <div>
+                <h2 id="wins-title">Extra Wins</h2>
+                <p class="subtle">Outreach, prep, and learning.</p>
+              </div>
+            </div>
+            <div class="rows" id="winRows"></div>
+
+            <div class="metrics" aria-live="polite">
+              <div class="metric">
+                <b id="weekApps">0</b>
+                <span>apps this week</span>
+              </div>
+              <div class="metric">
+                <b id="weekEmails">0</b>
+                <span>cold emails</span>
+              </div>
+              <div class="metric">
+                <b id="streakTotal">0</b>
+                <span>day streak</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel panel-body" aria-labelledby="history-title">
+            <div class="panel-title">
+              <h2 id="history-title">Recent</h2>
+              <button class="ghost" id="exportButton" type="button">Export</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const GOAL = 5;
+      const STORAGE_KEY = "prat-lubna-job-tracker-v2";
+      const OLD_STORAGE_KEY = "prat-lubna-job-ritual-v1";
+      const people = ["Prat", "Lubna"];
+      const applicationFields = [
+        { key: "easyApply", label: "Easy Apply", hint: "Quick applications." },
+        { key: "tailored", label: "Tailored", hint: "Adjusted resume or note." },
+        { key: "coldApply", label: "Cold Apply", hint: "Company site or direct apply." }
+      ];
+      const winFields = [
+        { key: "coldEmails", label: "Cold Emails", hint: "Recruiters, alumni, or hiring teams." },
+        { key: "interviewPrep", label: "Interview Prep", hint: "Practice, research, or mock answers." },
+        { key: "upskill", label: "Upskill", hint: "Courses, projects, or portfolio work." }
+      ];
+
+      let state = loadState();
+      let currentPerson = "Prat";
+      let currentDate = todayKey();
+
+      const dateInput = document.querySelector("#dateInput");
+      const applicationsDone = document.querySelector("#applicationsDone");
+      const applicationRows = document.querySelector("#applicationRows");
+      const winRows = document.querySelector("#winRows");
+      const totalCount = document.querySelector("#totalCount");
+      const goalLabel = document.querySelector("#goalLabel");
+      const progressText = document.querySelector("#progressText");
+      const breakdownText = document.querySelector("#breakdownText");
+      const unassignedPill = document.querySelector("#unassignedPill");
+      const meterFill = document.querySelector("#meterFill");
+      const statusText = document.querySelector("#statusText");
+      const dailyLine = document.querySelector("#dailyLine");
+      const noteInput = document.querySelector("#noteInput");
+      const weekApps = document.querySelector("#weekApps");
+      const weekEmails = document.querySelector("#weekEmails");
+      const streakTotal = document.querySelector("#streakTotal");
+      const historyList = document.querySelector("#historyList");
+
+      function todayKey() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset();
+        return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+      }
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && typeof saved === "object") return saved;
+        } catch {}
+
+        try {
+          const old = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY));
+          if (!old || typeof old !== "object") return {};
+          const migrated = {};
+          people.forEach((person) => {
+            migrated[person] = {};
+            Object.entries(old[person] || {}).forEach(([date, entry]) => {
+              const next = normalizeEntry(entry);
+              next.applicationsDone = categoryTotal(next);
+              migrated[person][date] = next;
+            });
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function emptyEntry() {
+        return {
+          applicationsDone: 0,
+          easyApply: 0,
+          tailored: 0,
+          coldApply: 0,
+          coldEmails: 0,
+          interviewPrep: 0,
+          upskill: 0,
+          note: ""
+        };
+      }
+
+      function normalizeEntry(entry = {}) {
+        return {
+          ...emptyEntry(),
+          ...entry,
+          applicationsDone: sanitize(entry.applicationsDone ?? 0),
+          easyApply: sanitize(entry.easyApply),
+          tailored: sanitize(entry.tailored),
+          coldApply: sanitize(entry.coldApply),
+          coldEmails: sanitize(entry.coldEmails),
+          interviewPrep: sanitize(entry.interviewPrep),
+          upskill: sanitize(entry.upskill),
+          note: String(entry.note || "")
+        };
+      }
+
+      function getEntry(person = currentPerson, date = currentDate) {
+        state[person] ||= {};
+        state[person][date] = normalizeEntry(state[person][date]);
+        return state[person][date];
+      }
+
+      function sanitize(value) {
+        const number = Math.floor(Number(value));
+        if (!Number.isFinite(number) || number < 0) return 0;
+        return Math.min(number, 999);
+      }
+
+      function categoryTotal(entry) {
+        return applicationFields.reduce((sum, field) => sum + sanitize(entry[field.key]), 0);
+      }
+
+      function applicationTotal(entry) {
+        return Math.max(sanitize(entry.applicationsDone), categoryTotal(entry));
+      }
+
+      function setField(key, value) {
+        const entry = getEntry();
+        entry[key] = sanitize(value);
+        if (applicationFields.some((field) => field.key === key)) {
+          entry.applicationsDone = Math.max(sanitize(entry.applicationsDone), categoryTotal(entry));
+        }
+        saveState();
+        render();
+      }
+
+      function changeField(key, delta) {
+        const entry = getEntry();
+        setField(key, sanitize(entry[key]) + delta);
+      }
+
+      function setDirectTotal(value) {
+        const entry = getEntry();
+        entry.applicationsDone = sanitize(value);
+        saveState();
+        render();
+      }
+
+      function changeDirectTotal(delta) {
+        setDirectTotal(sanitize(getEntry().applicationsDone) + delta);
+      }
+
+      function weekRangeKeys() {
+        const day = new Date(todayKey() + "T12:00:00");
+        const weekday = day.getDay();
+        const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+        day.setDate(day.getDate() + mondayOffset);
+        return Array.from({ length: 7 }, (_, index) => {
+          const next = new Date(day);
+          next.setDate(day.getDate() + index);
+          return next.toISOString().slice(0, 10);
+        });
+      }
+
+      function weeklySum(person, key) {
+        return weekRangeKeys().reduce((sum, date) => {
+          const entry = state[person]?.[date];
+          if (!entry) return sum;
+          const normalized = normalizeEntry(entry);
+          return sum + (key === "applications" ? applicationTotal(normalized) : sanitize(normalized[key]));
+        }, 0);
+      }
+
+      function streakFor(person) {
+        let streak = 0;
+        const day = new Date(todayKey() + "T12:00:00");
+        while (true) {
+          const key = day.toISOString().slice(0, 10);
+          const entry = state[person]?.[key];
+          if (!entry || applicationTotal(normalizeEntry(entry)) === 0) break;
+          streak += 1;
+          day.setDate(day.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function messageFor(total) {
+        if (total >= GOAL) return `${currentPerson} reached the daily goal.`;
+        if (total === GOAL - 1) return "One more to complete today.";
+        if (total > 0) return "Progress saved as you go.";
+        return "Start with one application.";
+      }
+
+      function renderStepper(container, fields) {
+        container.innerHTML = "";
+        const entry = getEntry();
+        fields.forEach((field) => {
+          const row = document.createElement("div");
+          row.className = fields === winFields ? "row win-row" : "row";
+
+          const text = document.createElement("div");
+          text.innerHTML = `<strong>${field.label}</strong><span>${field.hint}</span>`;
+
+          const stepper = document.createElement("div");
+          stepper.className = "stepper";
+
+          const minus = document.createElement("button");
+          minus.className = "icon-btn";
+          minus.type = "button";
+          minus.textContent = "-";
+          minus.setAttribute("aria-label", `Decrease ${field.label}`);
+          minus.addEventListener("click", () => changeField(field.key, -1));
+
+          const input = document.createElement("input");
+          input.type = "number";
+          input.min = "0";
+          input.inputMode = "numeric";
+          input.value = sanitize(entry[field.key]);
+          input.setAttribute("aria-label", field.label);
+          input.addEventListener("input", (event) => setField(field.key, event.target.value));
+
+          const plus = document.createElement("button");
+          plus.className = "icon-btn";
+          plus.type = "button";
+          plus.textContent = "+";
+          plus.setAttribute("aria-label", `Increase ${field.label}`);
+          plus.addEventListener("click", () => changeField(field.key, 1));
+
+          stepper.append(minus, input, plus);
+          row.append(text, stepper);
+          container.append(row);
+        });
+      }
+
+      function renderHistory() {
+        const rows = [];
+        people.forEach((person) => {
+          Object.entries(state[person] || {}).forEach(([date, rawEntry]) => {
+            const entry = normalizeEntry(rawEntry);
+            const total = applicationTotal(entry);
+            const wins = sanitize(entry.coldEmails) + sanitize(entry.interviewPrep) + sanitize(entry.upskill);
+            if (total || wins || entry.note) rows.push({ person, date, entry, total });
+          });
+        });
+
+        rows.sort((a, b) => b.date.localeCompare(a.date) || a.person.localeCompare(b.person));
+        historyList.innerHTML = "";
+
+        if (!rows.length) {
+          historyList.innerHTML = `<div class="empty">No entries yet.</div>`;
+          return;
+        }
+
+        rows.slice(0, 6).forEach((row) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+          item.innerHTML = `
+            <div>
+              <strong>${row.person} on ${row.date}</strong>
+              <span>${row.entry.easyApply} easy, ${row.entry.tailored} tailored, ${row.entry.coldApply} cold, ${row.entry.coldEmails} emails</span>
+            </div>
+            <div class="chip">${row.total}/5</div>
+          `;
+          historyList.append(item);
+        });
+      }
+
+      function render() {
+        const entry = getEntry();
+        const categories = categoryTotal(entry);
+        const total = applicationTotal(entry);
+        const unsorted = Math.max(0, total - categories);
+        const remaining = Math.max(0, GOAL - total);
+        const percent = Math.min(100, Math.round((total / GOAL) * 100));
+
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.person === currentPerson);
+        });
+
+        applicationsDone.value = sanitize(entry.applicationsDone);
+        noteInput.value = entry.note;
+        totalCount.textContent = `${total}/${GOAL}`;
+        goalLabel.textContent = remaining ? `${remaining} left today` : "goal complete";
+        progressText.textContent = `${percent}% complete`;
+        breakdownText.textContent = `${categories} categorized`;
+        unassignedPill.textContent = `${unsorted} unsorted`;
+        meterFill.style.width = `${percent}%`;
+        statusText.textContent = messageFor(total);
+        dailyLine.textContent = `${currentPerson}'s focused log for ${currentDate}.`;
+
+        weekApps.textContent = weeklySum(currentPerson, "applications");
+        weekEmails.textContent = weeklySum(currentPerson, "coldEmails");
+        streakTotal.textContent = streakFor(currentPerson);
+
+        renderStepper(applicationRows, applicationFields);
+        renderStepper(winRows, winFields);
+        renderHistory();
+      }
+
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          currentPerson = tab.dataset.person;
+          render();
+        });
+      });
+
+      dateInput.value = currentDate;
+      dateInput.addEventListener("change", (event) => {
+        currentDate = event.target.value || todayKey();
+        render();
+      });
+
+      applicationsDone.addEventListener("input", (event) => setDirectTotal(event.target.value));
+
+      document.querySelectorAll("[data-direct]").forEach((button) => {
+        button.addEventListener("click", () => changeDirectTotal(Number(button.dataset.direct)));
+      });
+
+      noteInput.addEventListener("input", (event) => {
+        getEntry().note = event.target.value;
+        saveState();
+      });
+
+      document.querySelector("#saveButton").addEventListener("click", () => {
+        saveState();
+        statusText.textContent = "Saved.";
+      });
+
+      document.querySelector("#resetButton").addEventListener("click", () => {
+        state[currentPerson][currentDate] = emptyEntry();
+        saveState();
+        render();
+        statusText.textContent = "Day cleared.";
+      });
+
+      document.querySelector("#exportButton").addEventListener("click", async () => {
+        const text = JSON.stringify(state, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          statusText.textContent = "Export copied.";
+        } catch {
+          const data = new Blob([text], { type: "application/json" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(data);
+          link.download = "calmpath-export.json";
+          link.click();
+          URL.revokeObjectURL(link.href);
+          statusText.textContent = "Export downloaded.";
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
